@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#171326">
+  <meta name="description" content="Tu centro privado para registrar y visualizar ganancias mensuales.">
+  <title>Racha — tu dinero, en perspectiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="loading" class="loading"><span class="loader"></span><p>Preparando tu espacio…</p></div>
+  <section id="sign-in" class="login-screen hidden">
+    <div class="login-grid"></div>
+    <div class="login-card">
+      <div class="brand"><span class="brand-mark">r.</span><span>racha</span></div>
+      <div class="login-copy"><span class="eyebrow">TU ESPACIO FINANCIERO</span><h1>Que cada<br>euro <em>cuente.</em></h1><p>Surebets, promociones, ventas y todo lo que suma. Reunido, ordenado y solo para ti.</p></div>
+      <div class="orbit-art"><span class="orbit orbit-a"></span><span class="orbit orbit-b"></span><span class="orbit-core">€</span><span class="orbit-label label-one">+ ingresos</span><span class="orbit-label label-two">tu balance</span><span class="orbit-label label-three">mes a mes</span></div>
+      <button id="google-login" class="google-button"><span class="google-g">G</span><span>Entrar o registrarme con Google</span><span class="button-star">✳</span></button>
+      <p class="privacy-note"><span>◈</span> Cada cuenta ve únicamente sus propios datos.</p>
+      <p id="login-error" class="login-error hidden"></p>
+    </div>
+    <p class="login-footer">TU DINERO, A TU MANERA <span>·</span> PRIVADO POR DISEÑO</p>
+  </section>
+
+  <main id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <a href="#" class="brand side-brand"><span class="brand-mark">r.</span><span>racha</span></a>
+      <div class="side-section">TU ESPACIO</div>
+      <a class="side-link active" href="#resumen"><span class="side-icon">◉</span> Resumen <span class="active-dot"></span></a>
+      <a class="side-link" href="#movimientos"><span class="side-icon">▤</span> Movimientos</a>
+      <div class="side-divider"></div>
+      <div class="side-section">FUENTES</div>
+      <div class="source-nav"><i class="source-dot dot-surebet"></i> Surebets</div>
+      <div class="source-nav"><i class="source-dot dot-promo"></i> Promociones</div>
+      <div class="source-nav"><i class="source-dot dot-ventas"></i> Ventas online</div>
+      <div class="source-nav"><i class="source-dot dot-other"></i> Otros</div>
+      <div class="sidebar-bottom"><div class="privacy-box"><span>◈</span><div><b>Solo para ti</b><small>Tu cuenta está protegida</small></div></div><button id="logout" class="logout-button">↗ Cerrar sesión</button></div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar"><div class="breadcrumb">Tu espacio <span>/</span> <b>Resumen</b></div><div class="user-chip"><div id="avatar" class="avatar">R</div><span id="user-name">Mi cuenta</span><span class="online-dot"></span></div></header>
+      <div class="content">
+        <section id="resumen" class="welcome-row"><div><span class="eyebrow dark-eyebrow">PANEL DE CONTROL <span class="eyebrow-stars">✳</span></span><h1>El dinero también<br><span>cuenta historias.</span></h1><p>Tu esfuerzo, convertido en una imagen clara.</p></div><button id="add-open" class="add-button"><span>＋</span> Anotar ganancia</button></section>
+        <section class="month-bar"><div class="month-controls"><button id="month-prev" aria-label="Mes anterior">←</button><h2 id="month-label">Este mes</h2><button id="month-next" aria-label="Mes siguiente">→</button></div><span class="month-caption">VISTA MENSUAL</span></section>
+        <section class="stats-grid">
+          <article class="hero-stat"><div class="stat-head"><span>GANANCIA TOTAL</span><span class="stat-spark">✳</span></div><div id="total-value" class="total-value">0,00 €</div><div class="stat-foot"><span id="change-chip" class="change-chip">—</span><span>vs. mes anterior</span></div><div class="hero-doodle">€</div><div class="hero-lines"></div></article>
+          <article class="small-stat"><div class="small-stat-head"><span>INGRESOS ANOTADOS</span><span class="stat-symbol symbol-lilac">↗</span></div><div id="count-value" class="small-value">0</div><div id="count-caption" class="small-caption">movimientos este mes</div><div id="count-dots" class="count-dots"></div></article>
+          <article class="small-stat average-card"><div class="small-stat-head"><span>MEDIA POR INGRESO</span><span class="stat-symbol symbol-peach">◌</span></div><div id="average-value" class="small-value">0,00 €</div><div class="small-caption">por cada movimiento</div><div class="average-mark">≈</div></article>
+        </section>
+        <section class="visual-grid">
+          <article class="panel trend-panel"><div class="panel-head"><div><h3>La racha, mes a mes</h3><p>Seis meses de progreso</p></div><span class="panel-badge">EVOLUCIÓN</span></div><div id="chart" class="chart"></div><div class="chart-bottom"><span><i class="legend-dot"></i> Ganancias registradas</span><span id="chart-total">—</span></div></article>
+          <article class="panel source-panel"><div class="panel-head"><div><h3>De dónde viene</h3><p>Reparto de tus ingresos</p></div><span class="ring-symbol">◌</span></div><div id="source-list" class="source-list"></div><div id="source-empty" class="source-empty hidden">Aquí aparecerán tus fuentes<br>cuando anotes una ganancia.</div></article>
+        </section>
+        <section id="movimientos" class="panel records-panel"><div class="records-head"><div><h3>Tus movimientos</h3><p id="records-subtitle">Un vistazo a lo que has sumado.</p></div><div class="record-actions"><label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Buscar…" aria-label="Buscar movimientos"></label><button id="export" class="export-button" title="Exportar CSV">⇩ <span>Exportar</span></button></div></div>
+          <div class="table-wrap"><table><thead><tr><th>FECHA</th><th>ORIGEN</th><th>CONCEPTO</th><th>NOTA</th><th class="align-right">GANANCIA</th><th></th></tr></thead><tbody id="entries-body"></tbody></table></div>
+          <div id="empty-state" class="empty-state hidden"><div class="empty-icon">✳</div><b>La primera siempre se recuerda.</b><p>Añade una ganancia y empieza a ver cómo crece tu racha.</p><button id="empty-add" class="text-button">＋ Anotar primera ganancia</button></div>
+          <div class="table-foot"><span id="entry-count">0 movimientos</span><span>TOTAL <b id="table-total">0,00 €</b></span></div>
+        </section>
+        <footer class="footer-note"><span>◈</span> Tus datos son privados y solo tú puedes verlos. <span class="footer-right">HECHO PARA SUMAR <b>✳</b></span></footer>
+      </div>
+    </div>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-backdrop" id="modal-close-bg"></div><form id="entry-form" class="modal-card"><div class="modal-head"><div><span class="eyebrow dark-eyebrow">NUEVO MOVIMIENTO</span><h2 id="modal-title">Suma una buena.</h2></div><button type="button" id="modal-close" class="modal-close" aria-label="Cerrar">×</button></div><label>¿Cuándo?<input name="date" type="date" required></label><label>¿De dónde viene?<select name="source"><option>Surebets</option><option>Promociones</option><option>Ventas</option><option>Otros</option></select></label><label>¿Qué has ganado?<input name="title" type="text" maxlength="100" placeholder="Ej. Surebet fútbol, venta de zapatillas…" required></label><label>¿Cuánto? <span class="label-muted">en euros</span><div class="money-input"><input name="amount" type="number" min="0.01" max="10000000" step="0.01" inputmode="decimal" placeholder="0,00" required><span>€</span></div></label><label>Una nota para tu yo del futuro <span class="label-muted">opcional</span><textarea name="note" rows="2" maxlength="300" placeholder="Un detalle que quieras recordar…"></textarea></label><p id="form-error" class="form-error hidden"></p><div class="modal-actions"><button type="button" id="cancel-entry" class="cancel-button">Ahora no</button><button type="submit" id="save-entry" class="save-button">Guardar ganancia <span>✳</span></button></div></form></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
+
