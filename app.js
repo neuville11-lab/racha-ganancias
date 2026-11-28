@@ -12,7 +12,8 @@ const formatDate = (value) => new Intl.DateTimeFormat("es-ES", { day: "2-digit",
 const monthKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const configured = Object.values(firebaseConfig).every((value) => value && !value.startsWith("PEGA_AQUI"));
-let auth, db, currentUser, selectedMonth = monthKey(new Date()), entries = [], busy = false;
+const demoMode = new URLSearchParams(window.location.search).get("demo") === "1";
+let auth, db, currentUser, selectedMonth = monthKey(new Date()), entries = [], demoEntries = null, busy = false;
 
 function show(id) { $(id).classList.remove("hidden"); }
 function hide(id) { $(id).classList.add("hidden"); }
@@ -21,6 +22,17 @@ function showLoginError(message) { $("login-error").textContent = message; show(
 function localDate(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`; }
 function offsetMonth(key, offset) { const date = new Date(`${key}-15T12:00:00`); date.setMonth(date.getMonth()+offset); return monthKey(date); }
 function monthBounds(key) { const start = new Date(`${key}-01T12:00:00`); const end = new Date(start); end.setMonth(end.getMonth()+1); return { start: localDate(start), end: localDate(end) }; }
+function makeDemoEntries() {
+  const sample = [
+    [0, 4, "Surebets", "Jornada de Champions", 6830, "Dos partidos, cuota combinada"], [0, 11, "Promociones", "Bono de bienvenida", 15000, "Liberación del bono"], [0, 16, "Ventas", "Auriculares vendidos", 8400, "Venta online"], [0, 22, "Surebets", "Liga española", 7250, ""], [0, 26, "Otros", "Cashback tarjeta", 1390, ""],
+    [-1, 3, "Ventas", "Cámara compacta", 24500, ""], [-1, 9, "Surebets", "Premier League", 8970, ""], [-1, 14, "Promociones", "Promoción semanal", 12000, ""], [-1, 19, "Ventas", "Zapatillas", 18900, ""], [-1, 25, "Surebets", "Euroliga", 8900, ""],
+    [-2, 5, "Surebets", "Jornada europea", 9850, ""], [-2, 12, "Promociones", "Bono de recarga", 17500, ""], [-2, 21, "Ventas", "Teclado mecánico", 22980, ""],
+    [-3, 6, "Ventas", "Monitor vendido", 21000, ""], [-3, 15, "Surebets", "Liga italiana", 8400, ""], [-3, 24, "Promociones", "Oferta de temporada", 6600, ""],
+    [-4, 2, "Surebets", "Partidos del fin de semana", 12180, ""], [-4, 11, "Ventas", "Reloj de segunda mano", 19800, ""], [-4, 20, "Promociones", "Reembolso promocional", 14000, ""],
+    [-5, 7, "Ventas", "Mandos de consola", 15750, ""], [-5, 17, "Surebets", "Liga de baloncesto", 7250, ""], [-5, 26, "Promociones", "Bono de bienvenida", 1450, ""],
+  ];
+  return sample.map(([offset, day, source, title, amountCents, note], index) => ({ id: `demo-${index}`, date: `${offsetMonth(monthKey(new Date()), offset)}-${String(day).padStart(2, "0")}`, source, title, amountCents, note }));
+}
 
 function render() {
   const thisMonth = entries.filter((entry) => entry.date.startsWith(selectedMonth));
@@ -75,6 +87,7 @@ function renderRows(rows, total) {
 
 async function loadEntries() {
   if (!currentUser) return;
+  if (demoMode) { demoEntries ??= makeDemoEntries(); entries = demoEntries; render(); return; }
   const { start } = monthBounds(offsetMonth(selectedMonth, -5));
   const { end } = monthBounds(selectedMonth);
   const q = query(collection(db, "users", currentUser.uid, "earnings"), where("date", ">=", start), where("date", "<", end), orderBy("date", "desc"));
@@ -85,6 +98,7 @@ async function loadEntries() {
 
 async function removeEntry(id) {
   if (!window.confirm("¿Borrar este movimiento?")) return;
+  if (demoMode) { demoEntries = entries.filter((entry) => entry.id !== id); entries = demoEntries; render(); toast("Quitado de esta vista previa; no se ha guardado."); return; }
   try { await deleteDoc(doc(db, "users", currentUser.uid, "earnings", id)); await loadEntries(); toast("Movimiento borrado."); }
   catch (error) { console.error(error); toast("No se pudo borrar. Revisa las reglas de Firestore."); }
 }
@@ -94,8 +108,8 @@ function setUser(user) {
   hide("loading");
   if (!user) { show("sign-in"); hide("app"); return; }
   hide("sign-in"); show("app");
-  $("user-name").textContent = user.displayName || user.email || "Mi cuenta";
-  $("avatar").textContent = (user.displayName || user.email || "R").trim().charAt(0).toUpperCase();
+  $("user-name").textContent = demoMode ? "Vista de ejemplo" : user.displayName || user.email || "Mi cuenta";
+  $("avatar").textContent = demoMode ? "V" : (user.displayName || user.email || "R").trim().charAt(0).toUpperCase();
   void loadEntries().catch((error) => { console.error(error); toast("No se pudieron cargar los datos. Revisa la configuración de Firestore."); });
 }
 
@@ -121,6 +135,11 @@ $("entry-form").addEventListener("submit", async (event) => {
   if (!sources.includes(source) || !Number.isFinite(amount) || amount <= 0 || !title) return;
   busy = true; $("save-entry").disabled = true; $("save-entry").textContent = "Guardando…";
   try {
+    if (demoMode) {
+      demoEntries ??= makeDemoEntries();
+      demoEntries.push({ id: `demo-added-${Date.now()}`, date, source, title, amountCents: Math.round(amount * 100), note: note.slice(0, 300) });
+      closeModal(); event.currentTarget.reset(); selectedMonth = date.slice(0, 7); await loadEntries(); toast("Solo en esta vista previa; no se ha guardado."); return;
+    }
     await addDoc(collection(db, "users", currentUser.uid, "earnings"), { date, source, title, amountCents: Math.round(amount * 100), note: note.slice(0, 300), createdAt: serverTimestamp() });
     closeModal(); event.currentTarget.reset(); selectedMonth = date.slice(0, 7); await loadEntries(); toast("Ganancia anotada. ¡Que siga la racha!");
   } catch (error) { console.error(error); $("form-error").textContent = "No se pudo guardar. Comprueba la conexión y las reglas de Firestore."; show("form-error"); }
@@ -134,7 +153,10 @@ $("google-login").addEventListener("click", async () => {
 });
 $("logout").addEventListener("click", async () => { try { await signOut(auth); } catch (error) { console.error(error); toast("No se pudo cerrar la sesión."); } });
 
-if (!configured) {
+if (demoMode) {
+  show("demo-banner");
+  setUser({ uid: "demo", displayName: "Vista de ejemplo", email: "" });
+} else if (!configured) {
   hide("loading"); show("sign-in"); showLoginError("La página está lista, pero falta la configuración de Firebase para habilitar Google y guardar tus datos.");
 } else {
   const app = initializeApp(firebaseConfig); auth = getAuth(app); db = getFirestore(app);
