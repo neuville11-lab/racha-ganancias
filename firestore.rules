@@ -23,6 +23,44 @@ service cloud.firestore {
         && request.resource.data.createdAt is timestamp;
       allow update: if false;
     }
+    match /users/{userId}/sales/{saleId} {
+      function ownsData() {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      allow read, delete: if ownsData();
+      allow create: if ownsData()
+        && request.resource.data.keys().hasOnly(['title', 'status', 'purchaseCents', 'expectedCents', 'saleCents', 'promotionCents', 'purchaseDate', 'saleDate', 'note', 'createdAt'])
+        && request.resource.data.keys().hasAll(['title', 'status', 'purchaseCents', 'expectedCents', 'saleCents', 'promotionCents', 'purchaseDate', 'saleDate', 'note', 'createdAt'])
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 100
+        && request.resource.data.status in ['active', 'sold']
+        && request.resource.data.purchaseCents is int
+        && request.resource.data.purchaseCents > 0
+        && request.resource.data.purchaseCents <= 1000000000
+        && request.resource.data.expectedCents is int
+        && request.resource.data.expectedCents > 0
+        && request.resource.data.expectedCents <= 1000000000
+        && request.resource.data.saleCents is int
+        && request.resource.data.promotionCents is int
+        && request.resource.data.promotionCents >= 0
+        && request.resource.data.promotionCents <= 1000000000
+        && request.resource.data.purchaseDate is string
+        && request.resource.data.purchaseDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && request.resource.data.saleDate is string
+        && request.resource.data.note is string
+        && request.resource.data.note.size() <= 300
+        && request.resource.data.createdAt is timestamp
+        && ((request.resource.data.status == 'active'
+          && request.resource.data.saleCents == 0
+          && request.resource.data.saleDate == '')
+          || (request.resource.data.status == 'sold'
+          && request.resource.data.saleCents > 0
+          && request.resource.data.saleCents <= 1000000000
+          && request.resource.data.saleDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+          && request.resource.data.saleDate >= request.resource.data.purchaseDate));
+      allow update: if false;
+    }
   }
 }
 
